@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<mule xmlns:ee="http://www.mulesoft.org/schema/mule/ee/core" xmlns:db="http://www.mulesoft.org/schema/mule/db"
+	xmlns:http="http://www.mulesoft.org/schema/mule/http"
+	xmlns="http://www.mulesoft.org/schema/mule/core" xmlns:doc="http://www.mulesoft.org/schema/mule/documentation" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.mulesoft.org/schema/mule/core http://www.mulesoft.org/schema/mule/core/current/mule.xsd
+http://www.mulesoft.org/schema/mule/http http://www.mulesoft.org/schema/mule/http/current/mule-http.xsd
+http://www.mulesoft.org/schema/mule/db http://www.mulesoft.org/schema/mule/db/current/mule-db.xsd
+http://www.mulesoft.org/schema/mule/ee/core http://www.mulesoft.org/schema/mule/ee/core/current/mule-ee.xsd">
+	<sub-flow name="get-flights" doc:id="f40053a4-0339-46c7-944d-b1a47cd45d3b" >
+		<db:select doc:name="Select" doc:id="26f3abd9-baa6-441d-ae6c-7797762c7962" config-ref="Database_Config">
+			<db:sql ><![CDATA[SELECT *
+FROM american]]></db:sql>
+		</db:select>
+		<ee:transform doc:name="Transform Message" doc:id="eb3d3c40-e930-4902-9635-0732effab053" >
+			<ee:message >
+				<ee:set-payload ><![CDATA[%dw 2.0
+output application/json
+---
+(payload default []) map ((item, index) ->
+	{
+		"ID": item.ID,
+		"code": (item.code1 default "") ++ (item.code2 default ""),
+		"price": item.price default 0,
+		"departureDate": item.takeOffDate as String,
+		"origin": item.fromAirport default "",
+		"destination": item.toAirport default "",
+		"emptySeats": item.seatsAvailable default 0,
+		"plane": {
+			"type": item.planeType default "",
+			"totalSeats": item.totalSeats default 0,
+		}
+	}
+)]]></ee:set-payload>
+			</ee:message>
+		</ee:transform>
+	</sub-flow>
+	<sub-flow name="get-flight" doc:id="6039dac5-74c3-4f62-9da5-6f6654e322be" >
+		<db:select doc:name="Select" doc:id="4799951f-1f54-461b-8463-bf4a9a1e064f" config-ref="Database_Config" >
+			<db:sql ><![CDATA[SELECT *
+FROM american
+WHERE ID = :id]]></db:sql>
+			<db:input-parameters ><![CDATA[#[{ id: vars.id }]]]></db:input-parameters>
+		</db:select>
+		<ee:transform doc:name="Transform Message" doc:id="a1eab8df-5f73-4723-8bcb-8731a0def6e3" >
+			<ee:message >
+				<ee:set-payload ><![CDATA[%dw 2.0
+output application/json
+---
+(payload default []) map ((item, index) ->
+	{
+		"ID": item.ID,
+		"code": (item.code1 default "") ++ (item.code2 default ""),
+		"price": item.price default 0,
+		"departureDate": item.takeOffDate as String,
+		"origin": item.fromAirport default "",
+		"destination": item.toAirport default "",
+		"emptySeats": item.seatsAvailable default 0,
+		"plane": {
+			"type": item.planeType default "",
+			"totalSeats": item.totalSeats default 0,
+		}
+	}
+)]]></ee:set-payload>
+			</ee:message>
+		</ee:transform>
+	</sub-flow>
+	<sub-flow name="post-flight" doc:id="b3907c7a-a6a9-4c1d-925c-80db49e26058" >
+		<set-payload value='{ "message": "Flight added (but not really)" }' doc:name="Set Payload" doc:id="d520295c-1bdf-42f8-b8ec-dd73a2f439f1" />
+	</sub-flow>
+</mule>
