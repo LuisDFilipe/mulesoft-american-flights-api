@@ -16,5 +16,4 @@ http://www.mulesoft.org/schema/mule/db http://www.mulesoft.org/schema/mule/db/cu
 	<db:config name="Database_Config" doc:name="Database Config" doc:id="7a23a75c-c204-49fb-b77c-b20a6e47a82c" >
 		<db:my-sql-connection host="${db.host}" port="${db.port}" user="${db.user}" password="${db.password}" database="${db.database}" />
 	</db:config>
-	<api-gateway:autodiscovery apiId="${mule.api_id}" ignoreBasePath="true" doc:name="API Autodiscovery" doc:id="c59fbd27-1b3f-4508-a565-5015014b0243" flowRef="american-flights-api-main" />
 </mule>
