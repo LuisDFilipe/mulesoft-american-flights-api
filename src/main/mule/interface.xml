@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mule xmlns="http://www.mulesoft.org/schema/mule/core" xmlns:apikit="http://www.mulesoft.org/schema/mule/mule-apikit" xmlns:doc="http://www.mulesoft.org/schema/mule/documentation" xmlns:ee="http://www.mulesoft.org/schema/mule/ee/core" xmlns:http="http://www.mulesoft.org/schema/mule/http" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.mulesoft.org/schema/mule/core http://www.mulesoft.org/schema/mule/core/current/mule.xsd http://www.mulesoft.org/schema/mule/http http://www.mulesoft.org/schema/mule/http/current/mule-http.xsd http://www.mulesoft.org/schema/mule/mule-apikit http://www.mulesoft.org/schema/mule/mule-apikit/current/mule-apikit.xsd http://www.mulesoft.org/schema/mule/ee/core http://www.mulesoft.org/schema/mule/ee/core/current/mule-ee.xsd ">
+    <flow name="american-flights-api-main">
+        <http:listener config-ref="HTTP_Listener_config" path="/api/*">
+            <http:response statusCode="#[vars.httpStatus default 200]">
+                <http:headers>#[vars.outboundHeaders default {}]</http:headers>
+            </http:response>
+            <http:error-response statusCode="#[vars.httpStatus default 500]">
+                <http:body>#[payload]</http:body>
+                <http:headers>#[vars.outboundHeaders default {}]</http:headers>
+            </http:error-response>
+        </http:listener>
+        <apikit:router config-ref="american-flights-api-config" />
+        <error-handler ref="api-error-handler" />
+    </flow>
+    <flow name="get:\flights:american-flights-api-config">
+        <flow-ref doc:name="set-common-vars" doc:id="fc872b62-5564-4a44-abcf-fa94130247dd" name="set-common-vars" />
+        <set-variable value="#[attributes.queryParams.destination]" doc:name="Set destination" doc:id="639fe543-2d02-42d6-adf2-989e6bb90411" variableName="destination" />
+		<flow-ref doc:name="get-flights" doc:id="c7045069-4fb9-495c-8c86-619de3f6c122" name="get-flights" />
+    </flow>
+    <flow name="get:\flights\grouped:american-flights-api-config">
+		<flow-ref doc:name="set-common-vars" doc:id="8394bed2-4634-4d0c-8b0a-251b2c9fec12" name="set-common-vars" />
+		<set-variable value="#[attributes.queryParams.destination]" doc:name="Set destination" doc:id="383304e2-73f8-497e-abc9-18f6f05adb15" variableName="destination" />
+		<flow-ref doc:name="get-flights-grouped" doc:id="efaab0da-d481-488f-9ef2-94b64b4632ae" name="get-flights-grouped" />
+    </flow>
+	<flow name="get:\flights\(id):american-flights-api-config">
+        <flow-ref doc:name="set-common-vars" doc:id="e4128a6a-c67b-4af8-9540-acd90ac3def5" name="set-common-vars" />
+        <set-variable value="#[attributes.uriParams.id]" doc:name="Set id" doc:id="42c1079d-d506-4a7e-86ed-488f21f556e4" variableName="id" />
+        <flow-ref doc:name="get-flight" doc:id="9054ce35-9098-4968-aaff-a256ddd54bf0" name="get-flight" />
+    </flow>
+	<flow name="post:\flights:application\json:american-flights-api-config">
+        <flow-ref doc:name="set-common-vars" doc:id="c88035c9-af14-43c7-89ca-219fca56201b" name="set-common-vars" />
+        <flow-ref doc:name="post-flight" doc:id="e167d69d-74e4-4976-a1b5-28985835cef0" name="post-flight" />
+    </flow>
+    <flow name="put:\flights\(id):application\json:american-flights-api-config">
+        <flow-ref doc:name="set-common-vars" doc:id="7c229710-a8a1-4150-9149-3a14951f899c" name="set-common-vars" />
+        <set-variable value="#[attributes.uriParams.id]" doc:name="Set id" doc:id="a89c8244-1bc2-41be-ac71-5781d31161b7" variableName="id" />
+        <flow-ref doc:name="put-flight" doc:id="118e6ae8-eb4a-4047-b42f-04dc32c6641e" name="put-flight" />
+    </flow>
+	<flow name="delete:\flights\(id):american-flights-api-config">
+        <flow-ref doc:name="set-common-vars" doc:id="57a9601d-fdcb-4069-afd4-533f7aec67bd" name="set-common-vars" />
+        <set-variable value="#[attributes.uriParams.id]" doc:name="Set id" doc:id="a479524b-1fd8-4f9d-8a43-486f096c4f17" variableName="id" />
+        <flow-ref doc:name="delete-flight" doc:id="5e27ca1a-362d-451c-94b4-70c851d8b7fd" name="delete-flight" />
+    </flow>
+</mule>

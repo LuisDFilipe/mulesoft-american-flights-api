@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<mule xmlns="http://www.mulesoft.org/schema/mule/core" xmlns:doc="http://www.mulesoft.org/schema/mule/documentation"
+	xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+	xsi:schemaLocation="http://www.mulesoft.org/schema/mule/core http://www.mulesoft.org/schema/mule/core/current/mule.xsd">
+	<sub-flow name="set-common-vars" doc:id="c22556be-f22c-4db3-b0de-d640508ef292" >
+		<set-variable value="#[attributes.headers['x-correlation-id'] default correlationId]" doc:name="Set Correlation Id" doc:id="39966b2c-af86-43e7-9fd5-4fe327a5ae14" variableName="correlationId"/>
+		<set-variable value="#[attributes.headers['x-business-process'] default &quot;unknown&quot;]" doc:name="Set Business Process" doc:id="b4f70e4a-c4a2-43b0-ae7e-36ce2d94ac4f" variableName="businessProcess"/>
+		<set-variable value="#[payload]" doc:name="Set Input Payload" doc:id="f0abf2cc-0d5e-469e-8372-57ce48afa691" variableName="inputPayload"/>
+	</sub-flow>
+</mule>

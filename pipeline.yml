@@ -1,0 +1,62 @@
+trigger:
+- develop
+
+pool:
+  vmImage: ubuntu-latest
+
+parameters:
+  - name: environment
+    type: string
+    default: DEV
+    displayName: 'Select Environment'
+    values:
+      - DEV
+  - name: publish
+    type: boolean
+    default: false
+    displayName: 'Publish to Anypoint Exchange'
+
+variables:
+- ${{ if or(eq(parameters.environment, 'DEV'), eq(variables['Build.SourceBranch'], 'refs/heads/develop')) }}:
+  - group: ch2-mule-variable-group-dev
+  - group: mulesoft-american-flights-api
+  - name: APP_ENV
+    value: DEV
+  - name: ENV
+    value: dev
+
+- name: MAVEN_CACHE_FOLDER
+  value: $(HOME)/.m2/repository
+- name: MAVEN_OPTS
+  value: '-Dmaven.repo.local=$(MAVEN_CACHE_FOLDER)'
+
+steps:
+- task: DownloadSecureFile@1
+  displayName: 'Download MuleSoft Maven settings.xml'
+  name: settings
+  continueOnError: false
+  inputs:
+    secureFile: 'mulesoft-maven-settings.xml'
+    retryCount: '5'
+
+- task: Cache@2
+  displayName: 'Cache Maven local repo'
+  inputs:
+    key: '"funcs" | maven | "$(Agent.OS)" | pom.xml'
+    restoreKeys: |
+    path: $(MAVEN_CACHE_FOLDER)
+
+- task: Maven@4
+  condition: or(eq(variables['APP_ENV'], 'DEV'), eq('${{ parameters.publish }}', true))
+  displayName: 'Publish to Anypoint Exchange'
+  inputs:
+    mavenPomFile: 'pom.xml'
+    options: '-s $(Agent.TempDirectory)/mulesoft-maven-settings.xml -Denv=munit'
+    goals: 'deploy'
+
+- task: Maven@4
+  displayName: 'Deploy to $(APP_ENV) Environment'
+  inputs:
+    mavenPomFile: 'pom.xml'
+    options: '-s $(Agent.TempDirectory)/mulesoft-maven-settings.xml -DskipTests -DmuleDeploy -Dapp.env=$(APP_ENV) -Denv=$(ENV) -Dapp.name=$(APP_NAME) -Dapp.target=$(APP_TARGET) -Dapp.vcores=$(V_CORES) -Dapp.replicas=$(REPLICAS) -Dapp.generate_public_url=$(IS_URL_PUBLIC) -Dapp.object_store_v2=$(OBJECT_STORE_V2) -Dmule.version=$(MULE_VERSION) -Dmule.release_channel=$(RELEASE_CHANNEL) -Danypoint.platform.analytics_uri=$(ANALYTICS_URI) -Danypoint.platform.base_uri=$(BASE_URI) -Danypoint.platform.client_id=$(CLIENT_ID) -Danypoint.platform.client_secret=$(CLIENT_SECRET)'
+    goals: 'deploy'
