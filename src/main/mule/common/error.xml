@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<mule xmlns:ee="http://www.mulesoft.org/schema/mule/ee/core"
+	xmlns="http://www.mulesoft.org/schema/mule/core"
+	xmlns:doc="http://www.mulesoft.org/schema/mule/documentation"
+	xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+	xsi:schemaLocation="http://www.mulesoft.org/schema/mule/core http://www.mulesoft.org/schema/mule/core/current/mule.xsd
+http://www.mulesoft.org/schema/mule/ee/core http://www.mulesoft.org/schema/mule/ee/core/current/mule-ee.xsd">
+	<error-handler name="api-error-handler" doc:id="186e62d4-6d05-4c28-86e0-94b1d31b6ce1" >
+		<on-error-propagate enableNotifications="false" logException="false" doc:name="On Error Propagate" doc:id="dbf028fb-5bdd-4177-8f69-4aac697f1a56" type="APIKIT:BAD_REQUEST">
+			<logger level="ERROR" doc:name="Error" doc:id="232be914-8a48-49bd-aadd-dcf20ee35e7e" message="#[%dw 2.0&#10;import dwl::Logger&#10;output application/json&#10;&#10;var logPayload = null&#10;var status = &quot;error&quot;&#10;var msg = &quot;400 Bad Request&quot;&#10;---&#10;Logger::log(&#10;	{&#10;		businessProcess: vars.businessProcess,&#10;		correlationId: vars.correlationId,&#10;		app: app,&#10;		mule: mule,&#10;		status: status,&#10;		message: msg,&#10;		payload: logPayload,		 &#10;		env: Mule::p('mule.env')&#10;	}&#10;)]"/>
+			<set-variable value="400" doc:name="400" doc:id="127e2fa8-a431-4455-9738-8fce91e9bead" variableName="httpStatus" />
+			<ee:transform doc:name="Prepare Payload" doc:id="8281afe9-3043-42bf-9595-1cdb465d3806">
+				<ee:message>
+					<ee:set-payload><![CDATA[output application/json --- { message: error.description }]]></ee:set-payload>
+				</ee:message>
+			</ee:transform>
+		</on-error-propagate>
+		<on-error-propagate enableNotifications="false" logException="false" doc:name="On Error Propagate" doc:id="92335d46-590c-46a7-b366-c04829975b14" type="APIKIT:NOT_FOUND">
+			<logger level="ERROR" doc:name="Error" doc:id="2ea69512-cce9-4444-a8a3-9301549ae069" message="#[%dw 2.0&#10;import dwl::Logger&#10;output application/json&#10;&#10;var logPayload = { attributes: attributes.requestUri }&#10;var status = &quot;error&quot;&#10;var msg = &quot;404 Not Found&quot;&#10;---&#10;Logger::log(&#10;	{&#10;		businessProcess: vars.businessProcess,&#10;		correlationId: vars.correlationId,&#10;		app: app,&#10;		mule: mule,&#10;		status: status,&#10;		message: msg,&#10;		payload: logPayload,		 &#10;		env: Mule::p('mule.env')&#10;	}&#10;)]" />
+			<set-variable value="404" doc:name="404" doc:id="89723df4-8924-4082-9c65-811c32e2d20e" variableName="httpStatus" />
+			<ee:transform doc:name="Prepare Payload" doc:id="e283a04e-1547-4e18-9146-dbd04c7cd5fd">
+				<ee:message>
+					<ee:set-payload><![CDATA[output application/json --- { message: error.description }]]></ee:set-payload>
+				</ee:message>
+			</ee:transform>
+		</on-error-propagate>
+		<on-error-propagate enableNotifications="false" logException="false" doc:name="On Error Propagate" doc:id="2c3bd457-412b-463c-8b7b-d251972ec899" type="APIKIT:UNSUPPORTED_MEDIA_TYPE">
+			<logger level="ERROR" doc:name="Error" doc:id="b25c7498-a90c-4a09-9370-a25a19340743" message="#[%dw 2.0&#10;import dwl::Logger&#10;output application/json skipNullOn=&quot;everywhere&quot;&#10;&#10;var logPayload = { attributes: attributes }&#10;var status = &quot;error&quot;&#10;var msg = &quot;415 Unsupported Media type&quot;&#10;---&#10;Logger::log(&#10;	{&#10;		businessProcess: vars.businessProcess,&#10;		correlationId: vars.correlationId,&#10;		app: app,&#10;		mule: mule,&#10;		status: status,&#10;		message: msg,&#10;		payload: logPayload,		 &#10;		env: Mule::p('mule.env')&#10;	}&#10;)]"/>
+			<set-variable value="#[415]" doc:name="415" doc:id="ac59311d-0702-474c-8843-a362d0862ef7" variableName="httpStatus" />
+			<ee:transform doc:name="Prepare Payload" doc:id="80996de8-623b-49a0-a2de-b0d5a4a94afb">
+				<ee:message>
+					<ee:set-payload><![CDATA[output application/json --- { message: error.description }]]></ee:set-payload>
+				</ee:message>
+			</ee:transform>
+		</on-error-propagate>
+		<on-error-propagate enableNotifications="false" logException="false" doc:name="On Error Propagate" doc:id="167c661e-2172-4c37-97e6-090242435c41" type="ANY">
+			<logger level="ERROR" doc:name="Error" doc:id="5ec5d7d4-8234-41d1-94ea-d79a1eb6258e" message="#[%dw 2.0&#10;import dwl::Logger&#10;output application/json&#10;&#10;var logPayload = { error: error.description }&#10;var status = &quot;error&quot;&#10;var msg = &quot;Error&quot;&#10;---&#10;Logger::log(&#10;	{&#10;		businessProcess: vars.businessProcess,&#10;		correlationId: vars.correlationId,&#10;		app: app,&#10;		mule: mule,&#10;		status: status,&#10;		message: msg,&#10;		payload: logPayload,		 &#10;		env: Mule::p('mule.env')&#10;	}&#10;)]" />
+			<set-variable value="#[500]" doc:name="500" doc:id="f27f6489-ca89-4abf-a259-edc844d6eff2" variableName="httpStatus" />
+			<ee:transform doc:name="Prepare Payload" doc:id="890f49e3-3b19-4f26-a06f-31e798840f74">
+				<ee:message>
+					<ee:set-payload><![CDATA[output application/json --- { message: "internal server error" }]]></ee:set-payload>
+				</ee:message>
+			</ee:transform>
+		</on-error-propagate>
+</error-handler>
+	<error-handler name="common-error-handler" doc:id="c6bb7d87-d086-453d-84fe-6469880857c0" >
+		<on-error-propagate enableNotifications="false" logException="false" doc:name="On Error Propagate" doc:id="ae93ab3d-da6f-4ce1-ba46-ec431fd94cc7" >
+			<logger level="ERROR" doc:name="Error" doc:id="1f10516b-1460-48f0-8bec-da3ab7b1350e" message="#[%dw 2.0&#10;import dwl::Logger&#10;output application/json&#10;&#10;var logPayload = { error: error.description }&#10;var status = &quot;error&quot;&#10;var msg = &quot;Error&quot;&#10;---&#10;Logger::log(&#10;	{&#10;		businessProcess: vars.businessProcess,&#10;		correlationId: vars.correlationId,&#10;		app: app,&#10;		mule: mule,&#10;		status: status,&#10;		message: msg,&#10;		payload: logPayload,		 &#10;		env: Mule::p('mule.env')&#10;	}&#10;)]" />	
+		</on-error-propagate>
+	</error-handler>	
+</mule>

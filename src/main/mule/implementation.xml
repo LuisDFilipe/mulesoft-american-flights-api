@@ -7,13 +7,13 @@ http://www.mulesoft.org/schema/mule/http http://www.mulesoft.org/schema/mule/htt
 http://www.mulesoft.org/schema/mule/db http://www.mulesoft.org/schema/mule/db/current/mule-db.xsd
 http://www.mulesoft.org/schema/mule/ee/core http://www.mulesoft.org/schema/mule/ee/core/current/mule-ee.xsd">
 	<sub-flow name="get-flights" doc:id="f40053a4-0339-46c7-944d-b1a47cd45d3b" >
-		<db:select doc:name="Select" doc:id="26f3abd9-baa6-441d-ae6c-7797762c7962" config-ref="Database_Config">
-			<db:sql ><![CDATA[SELECT *
-FROM american]]></db:sql>
+		<db:select doc:name="Query Flights" doc:id="26f3abd9-baa6-441d-ae6c-7797762c7962" config-ref="Database_Config">
+			<db:sql><![CDATA[#["SELECT * FROM american" ++ (if (vars.destination != null) " WHERE toAirport = :destination" else "")]]]></db:sql>
+			<db:input-parameters><![CDATA[#[{ "destination": vars.destination }]]]></db:input-parameters>
 		</db:select>
-		<ee:transform doc:name="Transform Message" doc:id="eb3d3c40-e930-4902-9635-0732effab053" >
-			<ee:message >
-				<ee:set-payload ><![CDATA[%dw 2.0
+		<ee:transform doc:name="Prepare Payload" doc:id="eb3d3c40-e930-4902-9635-0732effab053">
+			<ee:message>
+				<ee:set-payload><![CDATA[%dw 2.0
 output application/json
 ---
 (payload default []) map ((item, index) ->
@@ -31,40 +31,74 @@ output application/json
 		}
 	}
 )]]></ee:set-payload>
+			</ee:message>
+		</ee:transform>
+	</sub-flow>
+	<sub-flow name="get-flights-grouped" doc:id="9e7339d0-c64a-4f64-890d-e79e8a1e287b">
+		<db:select doc:name="Query Flights" doc:id="3677bdf2-3344-4051-8360-cd6902927407" config-ref="Database_Config">
+			<db:sql><![CDATA[SELECT *
+FROM american]]></db:sql>
+		</db:select>
+		<ee:transform doc:name="Prepare Payload" doc:id="4dbb65e0-9798-4196-bdf5-9e9d5f4d0bc0">
+			<ee:message>
+				<ee:set-payload><![CDATA[%dw 2.0
+output application/json
+---
+(payload default []) map ((item, index) ->
+	{
+		"ID": item.ID,
+		"code": (item.code1 default "") ++ (item.code2 default ""),
+		"price": item.price default 0,
+		"departureDate": item.takeOffDate as String,
+		"origin": item.fromAirport default "",
+		"destination": item.toAirport default "",
+		"emptySeats": item.seatsAvailable default 0,
+		"plane": {
+			"type": item.planeType default "",
+			"totalSeats": item.totalSeats default 0,
+		}
+	}
+) groupBy $.destination]]></ee:set-payload>
 			</ee:message>
 		</ee:transform>
 	</sub-flow>
 	<sub-flow name="get-flight" doc:id="6039dac5-74c3-4f62-9da5-6f6654e322be" >
-		<db:select doc:name="Select" doc:id="4799951f-1f54-461b-8463-bf4a9a1e064f" config-ref="Database_Config" >
+		<db:query-single doc:name="Query Flight" doc:id="70868679-8943-433a-98c0-fae6b4a08af0" config-ref="Database_Config">
 			<db:sql ><![CDATA[SELECT *
 FROM american
 WHERE ID = :id]]></db:sql>
 			<db:input-parameters ><![CDATA[#[{ id: vars.id }]]]></db:input-parameters>
-		</db:select>
-		<ee:transform doc:name="Transform Message" doc:id="a1eab8df-5f73-4723-8bcb-8731a0def6e3" >
+		</db:query-single>
+		<ee:transform doc:name="Prepare Payload" doc:id="a1eab8df-5f73-4723-8bcb-8731a0def6e3" >
 			<ee:message >
 				<ee:set-payload ><![CDATA[%dw 2.0
 output application/json
+
+var item = payload
 ---
-(payload default []) map ((item, index) ->
-	{
-		"ID": item.ID,
-		"code": (item.code1 default "") ++ (item.code2 default ""),
-		"price": item.price default 0,
-		"departureDate": item.takeOffDate as String,
-		"origin": item.fromAirport default "",
-		"destination": item.toAirport default "",
-		"emptySeats": item.seatsAvailable default 0,
-		"plane": {
-			"type": item.planeType default "",
-			"totalSeats": item.totalSeats default 0,
-		}
+{
+	"ID": item.ID,
+	"code": (item.code1 default "") ++ (item.code2 default ""),
+	"price": item.price default 0,
+	"departureDate": item.takeOffDate as String,
+	"origin": item.fromAirport default "",
+	"destination": item.toAirport default "",
+	"emptySeats": item.seatsAvailable default 0,
+	"plane": {
+		"type": item.planeType default "",
+		"totalSeats": item.totalSeats default 0,
 	}
-)]]></ee:set-payload>
+}]]></ee:set-payload>
 			</ee:message>
 		</ee:transform>
 	</sub-flow>
 	<sub-flow name="post-flight" doc:id="b3907c7a-a6a9-4c1d-925c-80db49e26058" >
-		<set-payload value='{ "message": "Flight added (but not really)" }' doc:name="Set Payload" doc:id="d520295c-1bdf-42f8-b8ec-dd73a2f439f1" />
+		<set-payload value='#[output application/json --- { "message": "Flight added (but not really)" }]' doc:name="Set Payload" doc:id="d520295c-1bdf-42f8-b8ec-dd73a2f439f1" />
+	</sub-flow>
+	<sub-flow name="put-flight" doc:id="11d067fd-b53b-4741-a64c-0b40e9da63a3" >
+		<set-payload value='#[output application/json --- { "message": "Flight $(vars.id) updated (but not really)" }]' doc:name="Set Payload" doc:id="2d450e12-6de7-4954-8d40-aa20e2b78531" />
+	</sub-flow>
+	<sub-flow name="delete-flight" doc:id="50afc62f-b14e-4c12-8983-c68c512e8dea" >
+		<set-payload value='#[output application/json --- { "message": "Flight $(vars.id) deleted (but not really)" }]' doc:name="Set Payload" doc:id="f178d980-181a-43a5-88be-99cfe2c0d75a" />
 	</sub-flow>
 </mule>

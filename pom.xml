@@ -74,7 +74,7 @@
 		<dependency>
 			<groupId>ea2f185d-76fa-4784-a34a-4a6858d0a42c</groupId>
 			<artifactId>american-flights-api</artifactId>
-			<version>1.0.2</version>
+			<version>1.0.4</version>
 			<classifier>raml</classifier>
 			<type>zip</type>
 		</dependency>
