@@ -19,7 +19,7 @@ parameters:
 variables:
 - ${{ if or(eq(parameters.environment, 'DEV'), eq(variables['Build.SourceBranch'], 'refs/heads/develop')) }}:
   - group: ch2-mule-variable-group-dev
-  - group: certsure-order-papi-dev
+  - group: mulesoft-american-flights-api
   - name: APP_ENV
     value: DEV
   - name: ENV
